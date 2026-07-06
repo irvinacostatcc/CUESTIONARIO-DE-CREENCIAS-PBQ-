@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario de Creencias (PBQ)</title>
+    <!-- SDK Oficial de EmailJS -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #004658;
+            --primary-light: #e6f0f2;
+            --accent-color: #005f73;
+            --text-color: #2b2b2b;
+            --bg-color: #f8fafb;
+            --border-color: #cfdadf;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-top: 8px solid var(--primary-color);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-container {
+            margin-bottom: 20px;
+        }
+
+        .logo-container img {
+            max-width: 220px;
+            height: auto;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 24px;
+            margin-bottom: 5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        h2 {
+            color: var(--accent-color);
+            font-size: 18px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .instructions {
+            background-color: var(--primary-light);
+            padding: 20px;
+            border-radius: 6px;
+            font-size: 14.5px;
+            margin-bottom: 35px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .scale-legend {
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px dashed var(--primary-color);
+        }
+
+        .patient-info {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        @media (max-width: 600px) {
+            .patient-info {
+                grid-template-columns: 1fr;
+            }
+            .scale-legend {
+                grid-template-columns: 1fr;
+                text-align: left;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            padding: 12px 10px;
+            font-size: 13.5px;
+            text-align: center;
+        }
+
+        th.sintoma-header {
+            text-align: left;
+            width: 55%;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        tr:nth-child(even) {
+            background-color: #fafbfc;
+        }
+
+        tr:hover {
+            background-color: #f1f5f7;
+        }
+
+        td.sintoma-cell {
+            font-weight: 500;
+        }
+
+        td.radio-cell {
+            text-align: center;
+            cursor: pointer;
+        }
+
+        td.radio-cell input {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+        }
+
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn-submit {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 45px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-submit:hover {
+            background-color: var(--accent-color);
+        }
+
+        /* Modal de confirmación */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-top: 6px solid var(--primary-color);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-title {
+            color: var(--primary-color);
+            font-size: 22px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .modal-text {
+            font-size: 15px;
+            margin-bottom: 25px;
+            color: #444;
+        }
+
+        .btn-close {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-close:hover {
+            background-color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="logo-container">
+            <img src="logo azul sin fondo.png" alt="Logo Irvin Acosta Psicólogo">
+        </div>
+        <h1>Cuestionario de Creencias (PBQ)</h1>
+        <h2>Evaluación de Trastornos de Personalidad</h2>
+    </div>
+
+    <div class="instructions">
+        Por favor, lea a continuación las declaraciones y la escala de <strong>CUÁNTO CREE CADA UNA</strong>. Trate de juzgar cómo se siente acerca de su declaración la mayor parte del tiempo.
+        <div class="scale-legend">
+            <div><strong>4</strong><br>Creo totalmente</div>
+            <div><strong>3</strong><br>Creo mucho</div>
+            <div><strong>2</strong><br>Creo moderadamente</div>
+            <div><strong>1</strong><br>Creo poco</div>
+            <div><strong>0</strong><br>No lo creo</div>
+        </div>
+    </div>
+
+    <form id="pbqForm">
+        <!-- Ficha de identificación -->
+        <div class="patient-info">
+            <div class="form-group">
+                <label for="nombre">Nombre Completo</label>
+                <input type="text" id="nombre" name="nombre" required placeholder="Ej. María López">
+            </div>
+            <div class="form-group">
+                <label for="edad">Edad</label>
+                <input type="number" id="edad" name="edad" required min="1" max="120" placeholder="Ej. 28">
+            </div>
+            <div class="form-group">
+                <label for="sexo">Sexo (Baremos Diferenciados)</label>
+                <select id="sexo" name="sexo" required>
+                    <option value="" disabled selected>Seleccione...</option>
+                    <option value="Hombre">Hombre</option>
+                    <option value="Mujer">Mujer</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Tabla Interactiva -->
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="sintoma-header">Declaración</th>
+                        <th>Totalmente (4)</th>
+                        <th>Mucho (3)</th>
+                        <th>Moderado (2)</th>
+                        <th>Poco (1)</th>
+                        <th>No lo creo (0)</th>
+                    </tr>
+                </thead>
+                <tbody id="reactivosContainer">
+                    <!-- Generado dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="btn-container">
+            <button type="submit" class="btn-submit" id="submitBtn">Enviar Cuestionario</button>
+        </div>
+    </form>
+</div>
+
+<!-- Modal de Agradecimiento Seguro -->
+<div class="modal" id="thankYouModal">
+    <div class="modal-content">
+        <h2 class="modal-title">¡Respuestas Enviadas con Éxito!</h2>
+        <p class="modal-text">Muchas gracias por completar el cuestionario de creencias de manera honesta.</p>
+        <p class="modal-text" style="font-size: 14px; color: #555;">
+            Tus datos han sido transmitidos de forma segura a tu especialista para su análisis clínico.
+        </p>
+        <button class="btn-close" onclick="closeModal()">Finalizar</button>
+    </div>
+</div>
+
+<script>
+    // Inicialización del servicio EmailJS
+    (function() {
+        emailjs.init({
+          publicKey: "81g6Ac_4uRaHpLeZx",
+        });
+    })();
+
+    const reactivos = [
+        "Soy socialmente inepto e indeseable en el trabajo y/o en situaciones sociales.",
+        "Debo evitar situaciones desagradables a toda costa.",
+        "Debo evitar las situaciones en las que llamo la atención, o ser tan discreto como me sea posible.",
+        "Es mejor no hacer nada que intentar algo que podría fallar.",
+        "Si ignoro un problema, este desaparece.",
+        "Necesito a alguien disponible en todo momento para que me ayude a llevar a cabo lo que tengo que hacer o en caso de que algo malo suceda.",
+        "Lo peor que me puede pasar es ser abandonado.",
+        "Si no soy amado, siempre seré infeliz.",
+        "Debo ser sumiso para tener a la gente de buenas conmigo.",
+        "Necesito que otros me ayuden a tomar decisiones o que me digan que hacer.",
+        "Tengo que depender de mí mismo para ver que las cosas se hagan bien.",
+        "Es importante hacer un trabajo perfecto en todo.",
+        "Tengo que estar en completo control de mis emociones.",
+        "Fallas, defectos o errores son intolerables.",
+        "Mi forma de hacer las cosas, es generalmente la mejor manera.",
+        "Está bien mentir y engañar mientras no me descubran.",
+        "Otras personas son débiles y se merecen que se aprovechen de ellos.",
+        "Debo hacer todo lo que quiera mientras no me atrapen.",
+        "Como puedo salirme con la mía, no tengo que preocuparme por las consecuencias.",
+        "Si la gente no puede cuidarse a sí misma, es su problema.",
+        "Dado que soy tan superior tengo derecho a un trato especial y privilegios.",
+        "Es muy importante obtener reconocimiento, halagos y admiración.",
+        "La gente debe reconocer lo especial que soy.",
+        "Las necesidades de otras personas no deben interferir con las mías.",
+        "Trato de socializar únicamente con gente de mi estatus o nivel.",
+        "Para ser feliz, necesito que otras personas me presten atención.",
+        "La manera de obtener lo que quiero es deslumbrar o divertir la gente.",
+        "Es terrible si la gente me ignora.",
+        "Me gusta ser el centro de atención.",
+        "La gente me presta atención sólo si actúo de manera extrema.",
+        "Disfruto más hacer las cosas por mí mismo que con otras personas.",
+        "En muchas situaciones, estoy mejor estando solo.",
+        "Mi privacidad es mucho más importante que la cercanía con la gente.",
+        "Puedo usar a la gente para mis propósitos, mientras no me involucre.",
+        "Las relaciones son desordenadas, terminan mal e interfieren con mi libertad.",
+        "Tengo que estar con la guardia alta en todo momento.",
+        "No es seguro confiar en otras personas.",
+        "Si la gente actúa amigablemente, seguramente es porque quieren algo.",
+        "La gente se aprovecharía de mí si se los permito.",
+        "Si las personas averiguan cosas de mí, van a utilizarlas en mi contra.",
+        "Si las personas se acercan a mí, van a descubrir mi verdadero “yo” y me rechazarán.",
+        "Si tengo emociones desagradables se intensificarán y se saldrán de control.",
+        "Cualquier señal de tensión en una relación indica que la relación está mal y debo terminarla.",
+        "Soy débil y necesito de la gente.",
+        "Las personas cercanas a mí pueden ser desleales o infieles."
+    ];
+
+    // Renderizar reactivos en la tabla
+    const container = document.getElementById('reactivosContainer');
+    reactivos.forEach((text, i) => {
+        const num = i + 1;
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td class="sintoma-cell">${num}. ${text}</td>
+            <td class="radio-cell"><input type="radio" name="q${num}" value="4" required></td>
+            <td class="radio-cell"><input type="radio" name="q${num}" value="3"></td>
+            <td class="radio-cell"><input type="radio" name="q${num}" value="2"></td>
+            <td class="radio-cell"><input type="radio" name="q${num}" value="1"></td>
+            <td class="radio-cell"><input type="radio" name="q${num}" value="0"></td>
+        `;
+        container.appendChild(row);
+    });
+
+    // Baremos e interpretación diferenciada
+    const baremos = {
+        "Hombre": {
+            "Evitativo": { bajo: 2, normalMax: 8 },
+            "Dependiente": { bajo: 1, normalMax: 8 },
+            "Obsesivo-Compulsivo": { bajo: 5, normalMax: 13 },
+            "Antisocial": { bajo: 1, normalMax: 9 },
+            "Narcisista": { bajo: 2, normalMax: 10 },
+            "Histriónica": { bajo: 1, normalMax: 9 },
+            "Esquizoide": { bajo: 3, normalMax: 11 },
+            "Paranoide": { bajo: 2, normalMax: 11 },
+            "Límite": { bajo: 2, normalMax: 11 }
+        },
+        "Mujer": {
+            "Evitativo": { bajo: 1, normalMax: 7 },
+            "Dependiente": { bajo: 1, normalMax: 7 },
+            "Obsesivo-Compulsivo": { bajo: 4, normalMax: 11 },
+            "Antisocial": { bajo: 1, normalMax: 6 },
+            "Narcisista": { bajo: 1, normalMax: 9 },
+            "Histriónica": { bajo: 1, normalMax: 8 },
+            "Esquizoide": { bajo: 2, normalMax: 10 },
+            "Paranoide": { bajo: 1, normalMax: 9 },
+            "Límite": { bajo: 1, normalMax: 9 }
+        }
+    };
+
+    document.getElementById('pbqForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Enviando de forma segura...";
+
+        const nombre = document.getElementById('nombre').value;
+        const edad = document.getElementById('edad').value;
+        const sexo = document.getElementById('sexo').value;
+        const fechaHoraStr = new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' });
+
+        // Sumatorias por trastorno
+        const getSum = (start, end) => {
+            let sum = 0;
+            for(let i = start; i <= end; i++) {
+                sum += parseInt(document.querySelector(`input[name="q${i}"]:checked`).value);
+            }
+            return sum;
+        };
+
+        const puntuaciones = {
+            "Evitativo": getSum(1, 5),
+            "Dependiente": getSum(6, 10),
+            "Obsesivo-Compulsivo": getSum(11, 15),
+            "Antisocial": getSum(16, 20),
+            "Narcisista": getSum(21, 25),
+            "Histriónica": getSum(26, 30),
+            "Esquizoide": getSum(31, 35),
+            "Paranoide": getSum(36, 40),
+            "Límite": getSum(41, 45)
+        };
+
+        // Clasificar según baremos de sexo elegido
+        const tablaSexo = baremos[sexo];
+        let clasificacionesHtml = "";
+        let labelsList = [];
+        let dataList = [];
+
+        for (const [trastorno, score] of Object.entries(puntuaciones)) {
+            let rango = "";
+            const limites = tablaSexo[trastorno];
+            if (score <= limites.bajo) rango = "Bajo";
+            else if (score <= limites.normalMax) rango = "Normal";
+            else rango = "Alto";
+
+            clasificacionesHtml += `<li><strong>${trastorno}:</strong> ${score} pts (${rango})</li>`;
+            labelsList.push(trastorno);
+            dataList.push(score);
+        }
+
+        // Generar una URL de gráfica dinámica usando QuickChart (segura y compatible con emails de EmailJS)
+        const chartConfig = {
+            type: 'horizontalBar',
+            data: {
+                labels: labelsList,
+                datasets: [{
+                    label: 'Puntuación Obtenida',
+                    backgroundColor: '#004658',
+                    data: dataList
+                }]
+            },
+            options: {
+                title: { display: true, text: 'Perfil Clínico de Creencias (PBQ)' }
+            }
+        };
+        const chartUrl = `https://quickchart.io/chart?c=${encodeURIComponent(JSON.stringify(chartConfig))}`;
+
+        // Mostrar aviso al paciente (sin revelar resultados)
+        document.getElementById('thankYouModal').style.display = 'flex';
+
+        // Enviar a EmailJS con las variables esperadas por la plantilla
+        const templateParams = {
+            prueba_titulo: "Cuestionario de Creencias (PBQ)",
+            nombre: nombre,
+            edad: edad,
+            sexo: sexo,
+            fecha_hora: fechaHoraStr,
+            clasificacion: `Resultados agrupados para ${sexo}:\\\\n<ul>${clasificacionesHtml}</ul>`,
+            grafica_url: chartUrl
+        };
+
+        emailjs.send('service_tf79c79', 'template_rm7du9q', templateParams)
+            .then(function(response) {
+                console.log('Reporte enviado con éxito!', response.status, response.text);
+            }, function(error) {
+                console.error('Fallo al transmitir reporte:', error);
+            });
+    });
+
+    function closeModal() {
+        document.getElementById('thankYouModal').style.display = 'none';
+        document.getElementById('pbqForm').reset();
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Enviar Cuestionario";
+    }
+</script>
+
+</body>
+</html>
